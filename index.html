@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3f0">
+<title>مخطط البناء وحساب المواد</title>
+<style>
+:root{
+  --bg:#f7f3f0; --card:#ffffff; --ink:#251f21; --ink2:#585254; --ink3:#8a817c;
+  --line:#e6e1de; --teal:#73a89a; --teal-dark:#5b8d80; --muted:#f6f3f1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+.head h1{font-size:22px;line-height:1.35;margin:6px 0 6px;font-weight:700}
+.head .sub{margin:0 0 14px;font-size:13px;color:var(--ink2)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pill{
+  font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;min-height:38px;
+}
+.pill.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.pill.ghost{background:transparent;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.fact span{font-size:11px;color:var(--ink3)}
+.fact b{font-size:14px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card-title{font-size:14px;font-weight:700;margin:0 0 8px}
+.lead{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2)}
+.input-wrap{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 8px;min-height:42px}
+.input-wrap input{
+  font:inherit;font-size:15px;border:0;outline:0;padding:8px 0;width:100%;background:transparent;
+  direction:ltr;text-align:start;font-variant-numeric:tabular-nums;min-width:0;
+}
+.input-wrap input[type=text]{direction:rtl;text-align:start}
+.input-wrap em{font-style:normal;font-size:11px;color:var(--ink3);white-space:nowrap}
+.field small{font-size:10.5px;color:var(--ink3);line-height:1.4}
+.result{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.result-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
+.result-head b{font-size:14px}
+.result-head span{color:var(--ink3);font-size:12px}
+.list{margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border-bottom:0}
+.row b{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;text-align:end}
+.total{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;font-size:14px;font-weight:600}
+.total.big{font-size:16px;background:var(--muted);border-radius:10px;padding:12px;margin-top:10px}
+.total b{font-variant-numeric:tabular-nums}
+.btn{
+  font:inherit;font-size:13px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;min-height:44px;
+}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink2)}
+.btn.wide{width:100%;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tool{font:inherit;font-size:12.5px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:40px}
+.tool.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.plan-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin:0 0 10px}
+.plan-card svg{display:block;width:100%;height:auto;max-height:62vh;touch-action:none}
+.hint{margin:0 0 12px;font-size:11.5px;color:var(--ink3);line-height:1.6}
+.rooms{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px}
+.room-row{display:flex;align-items:center;gap:8px;padding:11px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;cursor:pointer;text-align:start;color:var(--ink);min-height:44px}
+.room-row:last-child{border-bottom:0}
+.room-row.on{background:var(--muted)}
+.room-name{flex:1;font-weight:600}
+.room-area{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ink3);flex:none}
+.dot.salon{background:#987fa0}.dot.bedroom{background:#5c76ad}.dot.kitchen{background:#d8b76a}.dot.bath{background:#73a89a}.dot.corridor{background:#b3a6a0}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.scope-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin:4px 0 10px}
+.scope-head span{color:var(--ink3);font-size:12px}
+.sheet{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px}
+.sheet table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:520px}
+.sheet th,.sheet td{padding:7px 6px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+.sheet thead th{font-size:11px;color:var(--ink3);font-weight:600;border-bottom:1px solid var(--ink3)}
+.sheet td.nm{white-space:normal;min-width:130px;font-weight:500}
+.sheet td.un,.sheet td.pr,.sheet td.ord{color:var(--ink2)}
+.sheet tr.chapter td{background:var(--muted);font-weight:700;font-size:12px;color:var(--ink2)}
+.sheet tr.sub td{background:#fbfaf9;font-weight:700}
+.warn{background:#fdf4e9;border:1px solid #f0dcc0;border-radius:12px;padding:12px;margin:10px 0}
+.warn.soft{background:#f8f5f2;border-color:var(--line)}
+.warn b{display:block;font-size:13px;margin-bottom:4px}
+.warn p{margin:0;font-size:12.5px;color:var(--ink2)}
+.foot{margin:18px 0 0;font-size:11px;color:var(--ink3);line-height:1.7}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:90vw;background:#251f21;color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;opacity:1;transition:opacity .4s;z-index:50}
+.toast.out{opacity:0}
+#print-area-host{display:none}
+@media (min-width:640px){
+  .fields{grid-template-columns:1fr 1fr 1fr}
+  .facts{grid-template-columns:repeat(5,1fr)}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .head,.foot,.toast,#view{display:none !important}
+  #print-area-host{display:block !important}
+  .sheet-page{padding:0 0 10mm;break-after:page;page-break-after:always}
+  .sheet-page:last-child{break-after:auto;page-break-after:auto}
+  .sheet{overflow:visible}
+  .sheet table{min-width:0;font-size:10px}
+  .print-plan svg{width:100%;height:auto;max-height:150mm}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6mm}
+  .sheet-title{font-size:16px;font-weight:700}
+  .sheet-sub{font-size:11px;color:#585254;margin-top:2px}
+  .title-block{border-collapse:collapse;font-size:10px}
+  .title-block th,.title-block td{border:1px solid #bdb6b2;padding:2px 6px;text-align:start}
+  .title-block th{background:#f4f1ef;white-space:nowrap}
+  .sheet-foot{margin-top:5mm;font-size:9.5px;color:#6f6763;border-top:1px solid #d8d4d1;padding-top:2mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="boot-area"></div></div>
+<script>
+
+"use strict";
+const MATERIALS = [
+  {key:'concrete', name:'خرسانة (أسقف وأساسات)', unit:'م³', dec:1, price:'concrete', group:'structure'},
+  {key:'rebar', name:'حديد التسليح', unit:'طن', dec:2, price:'rebar', group:'structure'},
+  {key:'cement', name:'أسمنت (كيس 50 كغ)', unit:'كيس', dec:0, price:'cement', group:'structure'},
+  {key:'sand', name:'رمل', unit:'م³', dec:1, price:'sand', group:'structure'},
+  {key:'gravel', name:'گرافيل', unit:'م³', dec:1, price:'gravel', group:'structure'},
+  {key:'waterproof', name:'عزل مائي', unit:'م²', dec:1, price:'waterproof', group:'structure'},
+  {key:'mesh', name:'شبكة حديد ST25', unit:'م²', dec:1, price:'mesh', group:'structure'},
+  {key:'blocks', name:'باربانغ 20×20×40', unit:'وحدة', dec:0, price:'block', group:'walls'},
+  {key:'gypsum', name:'جبص (كيس 40 كغ)', unit:'كيس', dec:0, price:'gypsum', group:'walls'},
+  {key:'tiles', name:'بلاط', unit:'م²', dec:1, price:'tile', group:'finish'},
+  {key:'adhesive', name:'غراء البلاط (كيس 25 كغ)', unit:'كيس', dec:0, price:'adhesive', group:'finish'},
+  {key:'paint', name:'صباغة', unit:'لتر', dec:0, price:'paint', group:'finish'},
+  {key:'doors', name:'أبواب', unit:'وحدة', dec:0, price:'door', group:'joinery'},
+  {key:'windows', name:'نوافذ', unit:'وحدة', dec:0, price:'window', group:'joinery'}
+];
+const CHAPTERS = [
+  {group:'structure', title:'الهيكل و الأساسات'},
+  {group:'walls', title:'الجدران'},
+  {group:'finish', title:'التكسية و الصباغة'},
+  {group:'joinery', title:'الأبواب و النوافذ'}
+];
+const PRICE_FIELDS = [
+  {key:'concrete', label:'خرسانة جاهزة B25', unit:'م³', hint:'B20 حوالي 1110 · B30 حوالي 1048'},
+  {key:'rebar', label:'حديد التسليح HA', unit:'طن', hint:'T8/T10 من 9,500 إلى 10,500'},
+  {key:'block', label:'باربانغ 20×20×40', unit:'وحدة', hint:'15×20×40 حوالي 6.5'},
+  {key:'cement', label:'أسمنت CPJ 35', unit:'كيس 50 كغ', hint:'CPJ 45 حوالي 81 · CPJ 55 حوالي 87'},
+  {key:'sand', label:'رمل', unit:'م³', hint:'215 إلى 306 حسب المنطقة'},
+  {key:'gravel', label:'گرافيل', unit:'م³', hint:'5/15 حوالي 200 · 15/25 حوالي 286'},
+  {key:'mesh', label:'شبكة حديد ST25', unit:'م²', hint:'35 إلى 55'},
+  {key:'waterproof', label:'عزل مائي', unit:'م²', hint:'تقديري'},
+  {key:'gypsum', label:'جبص', unit:'كيس 40 كغ', hint:'تقديري'},
+  {key:'paint', label:'صباغة', unit:'لتر', hint:'تقديري حسب النوع'},
+  {key:'tile', label:'بلاط', unit:'م²', hint:'تقديري حسب النوع'},
+  {key:'adhesive', label:'غراء البلاط', unit:'كيس 25 كغ', hint:'تقديري'},
+  {key:'door', label:'باب', unit:'وحدة', hint:'تقديري'},
+  {key:'window', label:'نافذة', unit:'وحدة', hint:'تقديري'}
+];
+const PRICES_DEFAULT = {concrete:1030, rebar:10000, block:6.6, cement:76, sand:260, gravel:240, gypsum:55, paint:45, tile:90, adhesive:90, mesh:45, door:1200, window:900, waterproof:70};
+const DOOR_AREA = 0.9*2.1, WINDOW_AREA = 1.2*1.2, CORRIDOR_W = 1.2;
+const STORE = 'binaa.offline.v1';
+
+function defaultProject(){
+  return {
+    wallHeight:3, wallThickness:0.2, slabThickness:0.15, showPrices:true,
+    prices:Object.assign({}, PRICES_DEFAULT),
+    program:{area:120, bedrooms:3, salons:1, kitchens:1, baths:2, floors:1},
+    floors:[{id:'f1', name:'الطابق الأرضي', rooms:[
+      {id:'r1', name:'الصالون', type:'salon', x:0, y:0, w:5, d:4, doors:1, windows:2, wallTile:0},
+      {id:'r2', name:'المطبخ', type:'kitchen', x:5, y:0, w:3, d:4, doors:1, windows:1, wallTile:6},
+      {id:'r3', name:'الغرفة', type:'bedroom', x:0, y:4, w:4, d:3.5, doors:1, windows:1, wallTile:0}
+    ]}]
+  };
+}
+const state = {view:'gen', floorIndex:0, roomId:null, scope:'total', project:load(), past:[], future:[]};
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE);
+    if (!raw) return defaultProject();
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.floors) || !parsed.floors.length) return defaultProject();
+    parsed.prices = Object.assign({}, PRICES_DEFAULT, parsed.prices||{});
+    if (!parsed.program) parsed.program = defaultProject().program;
+    return parsed;
+  } catch (e) { return defaultProject(); }
+}
+function save(){
+  try { localStorage.setItem(STORE, JSON.stringify(state.project)); return true; } catch (e) { return false; }
+}
+const uid = (p) => p + Math.random().toString(36).slice(2,8);
+const fmt = (n, d) => {
+  const v = Number(n)||0;
+  const s = (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);
+  const parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+};
+const money = (n) => fmt(Math.round(n), 0);
+const priceText = (n) => (Math.round(n*100)/100 % 1 === 0) ? fmt(n,0) : fmt(n,2);
+const snap = (v, step) => Math.round(v/(step||0.05))*(step||0.05);
+
+/* ---------- quantities ---------- */
+function emptyQ(){
+  const q = {area:0, wallNet:0, ceiling:0, wallTile:0, perimeter:0};
+  MATERIALS.forEach(m => { q[m.key] = 0; });
+  return q;
+}
+function overlap(a1,a2,b1,b2){ return Math.max(0, Math.min(a2,b2) - Math.max(a1,b1)); }
+function sharedWallLength(rooms){
+  const eps = 0.03; let total = 0;
+  for (let i=0;i<rooms.length;i++) for (let j=i+1;j<rooms.length;j++){
+    const a = rooms[i], b = rooms[j];
+    if (Math.abs(a.x+a.w-b.x) < eps || Math.abs(b.x+b.w-a.x) < eps) total += overlap(a.y,a.y+a.d,b.y,b.y+b.d);
+    if (Math.abs(a.y+a.d-b.y) < eps || Math.abs(b.y+b.d-a.y) < eps) total += overlap(a.x,a.x+a.w,b.x,b.x+b.w);
+  }
+  return total;
+}
+function roomWall(room, h){
+  const area = Math.max(0,room.w)*Math.max(0,room.d);
+  const perimeter = 2*(Math.max(0,room.w)+Math.max(0,room.d));
+  const openings = Math.max(0,room.doors)*DOOR_AREA + Math.max(0,room.windows)*WINDOW_AREA;
+  return {area, perimeter, openings, wallNet:Math.max(0, perimeter*h - openings)};
+}
+function finishQ(area, wallNet, wallTile, perimeter, doors, windows, project, isGround, isTop){
+  const q = emptyQ();
+  q.area = area; q.wallNet = wallNet; q.ceiling = area; q.wallTile = wallTile; q.perimeter = perimeter;
+  q.doors = doors; q.windows = windows;
+  q.concrete = area*project.slabThickness*1.1;
+  const foundation = isGround ? area*0.25 : 0;
+  q.rebar = (q.concrete*90 + foundation*60)/1000;
+  q.blocks = Math.ceil(wallNet*12.5);
+  q.cement = (q.concrete+foundation)*7 + wallNet*0.12 + area*0.05*6;
+  q.sand = (q.concrete+foundation)*0.45 + wallNet*0.018 + area*0.05*0.45;
+  q.gravel = (q.concrete+foundation)*0.85;
+  q.waterproof = (isGround||isTop) ? area*1.05 : 0;
+  q.gypsum = (wallNet+area)/9;
+  q.paint = ((wallNet+area)*2)/8;
+  q.tiles = area*1.1 + wallTile;
+  q.adhesive = Math.ceil((area*1.1*4.5)/25);
+  q.mesh = area;
+  return q;
+}
+function roomQ(room, project){
+  if (!room) return emptyQ();
+  const m = roomWall(room, project.wallHeight);
+  return finishQ(m.area, m.wallNet, Math.max(0,room.wallTile||0), m.perimeter, room.doors||0, room.windows||0, project, false, false);
+}
+function floorQ(floor, project, isGround, isTop){
+  let area=0, perimeter=0, openings=0, wallTile=0, doors=0, windows=0;
+  floor.rooms.forEach(r => {
+    const m = roomWall(r, project.wallHeight);
+    area += m.area; perimeter += m.perimeter; openings += m.openings;
+    wallTile += Math.max(0, r.wallTile||0); doors += Math.max(0,r.doors||0); windows += Math.max(0,r.windows||0);
+  });
+  const shared = sharedWallLength(floor.rooms);
+  const wallNet = Math.max(0, (perimeter-shared)*project.wallHeight - openings);
+  return finishQ(area, wallNet, wallTile, perimeter-shared, doors, windows, project, isGround, isTop);
+}
+function addQ(a,b){ const out = emptyQ(); Object.keys(out).forEach(k => { out[k] = (a[k]||0)+(b[k]||0); }); return out; }
+function buildingQ(project){
+  let total = emptyQ();
+  project.floors.forEach((f,i) => { total = addQ(total, floorQ(f, project, i===0, i===project.floors.length-1)); });
+  return total;
+}
+function materialCost(q, m, prices){ return (q[m.key]||0)*(prices[m.price]||0); }
+function totalCost(q, prices){ return MATERIALS.reduce((s,m) => s + materialCost(q,m,prices), 0); }
+function chapterCost(q, prices, group){ return MATERIALS.filter(m => m.group===group).reduce((s,m) => s+materialCost(q,m,prices),0); }
+function wasteFor(key){ return (key==='blocks'||key==='tiles'||key==='adhesive'||key==='paint') ? 0.1 : ((key==='cement'||key==='gypsum'||key==='sand'||key==='gravel') ? 0.05 : 0); }
+function orderQty(m, q){
+  const raw = (q[m.key]||0)*(1+wasteFor(m.key));
+  if (m.dec) { const f = Math.pow(10,m.dec); return Math.round(raw*f)/f; }
+  return Math.ceil(raw);
+}
+
+/* ---------- generator ---------- */
+const BASE = {salon:20, bedroom:12, kitchen:9, bath:4.5};
+const MINW = {salon:3, bedroom:2.6, kitchen:2, bath:1.5};
+const FLOOR_NAMES = ['الطابق الأرضي','الطابق الأول','الطابق الثاني','الطابق الثالث','الطابق الرابع','الطابق الخامس'];
+function floorName(i){ return FLOOR_NAMES[i] || ('طابق ' + (i+1)); }
+function bandDepth(area){ return area<=90 ? 3.8 : area<=140 ? 4 : area<=200 ? 4.2 : 4.4; }
+function buildLayout(program){
+  const area = Math.max(25, Math.round(program.area*10)/10);
+  const band = bandDepth(area);
+  const depth = Math.round((2*band + CORRIDOR_W)*100)/100;
+  const width = area/depth;
+  if (width < 5.5) return {ok:false};
+  const usable = area - CORRIDOR_W*width;
+  const baseTotal = Math.max(0,program.salons)*BASE.salon + Math.max(0,program.kitchens)*BASE.kitchen + Math.max(0,program.bedrooms)*BASE.bedroom + Math.max(0,program.baths)*BASE.bath;
+  if (baseTotal <= 0) return {ok:false};
+  const factor = usable/baseTotal;
+  if (factor < 1) return {ok:false};
+  const items = [];
+  for (let i=0;i<program.salons;i++) items.push({kind:'salon', label: program.salons===1?'الصالون':'صالون '+(i+1), width:(BASE.salon*factor)/band});
+  for (let i=0;i<program.kitchens;i++) items.push({kind:'kitchen', label: program.kitchens===1?'المطبخ':'مطبخ '+(i+1), width:(BASE.kitchen*factor)/band});
+  for (let i=0;i<program.bedrooms;i++) items.push({kind:'bedroom', label:'غرفة '+(i+1), width:(BASE.bedroom*factor)/band});
+  for (let i=0;i<program.baths;i++) items.push({kind:'bath', label: program.baths===1?'الحمام':'حمام '+(i+1), width:(BASE.bath*factor)/band});
+  const order = items.slice().sort((a,b) => b.width-a.width);
+  const top = [], bottom = [];
+  let topSum = 0, bottomSum = 0;
+  const salon = order.find(it => it.kind==='salon');
+  if (salon) { top.push(salon); topSum += salon.width; }
+  order.filter(it => it !== salon).forEach(it => {
+    if (topSum <= bottomSum) { top.push(it); topSum += it.width; } else { bottom.push(it); bottomSum += it.width; }
+  });
+  if (!bottom.length) {
+    const moved = top.find(it => it !== salon);
+    if (moved) { top.splice(top.indexOf(moved),1); bottom.push(moved); topSum -= moved.width; bottomSum += moved.width; }
+  }
+  if (!top.length || !bottom.length) return {ok:false};
+  const fit = (list, sum) => list.map(it => { const w = it.width*width/sum; return {kind:it.kind, label:it.label, width:w}; });
+  const topRooms = fit(top, topSum), bottomRooms = fit(bottom, bottomSum);
+  for (const it of topRooms.concat(bottomRooms)) if (it.width < MINW[it.kind]) return {ok:false};
+  const topOrder = topRooms.filter(it => it.kind!=='salon' && it.kind!=='kitchen').concat(topRooms.filter(it=>it.kind==='kitchen'), topRooms.filter(it=>it.kind==='salon'));
+  const bottomOrder = bottomRooms.filter(it => it.kind==='bedroom').concat(bottomRooms.filter(it=>it.kind!=='bedroom'));
+  const rooms = [];
+  const round = (v) => Math.round(v*100)/100;
+  const place = (list, y) => {
+    let x = 0;
+    list.forEach((it, index) => {
+      const w = index === list.length-1 ? round(width-x) : round(it.width);
+      rooms.push({id:'g'+(rooms.length+1), name:it.label, type:it.kind, x:round(x), y:round(y), w:w, d:round(band), doors:1,
+        windows: it.kind==='bath' ? 1 : Math.max(1, Math.round(w/3.2)),
+        wallTile: it.kind==='bath' ? 12 : it.kind==='kitchen' ? 6 : 0});
+      x += w;
+    });
+  };
+  place(topOrder, 0);
+  rooms.push({id:'g'+(rooms.length+1), name:'الممر', type:'corridor', x:0, y:round(band), w:round(width), d:CORRIDOR_W, doors:0, windows:0, wallTile:0});
+  place(bottomOrder, round(band+CORRIDOR_W));
+  return {ok:true, rooms:rooms, width:round(width), depth:depth, band:band};
+}
+function minimumArea(program){
+  for (let area=40; area<=900; area+=2) if (buildLayout(Object.assign({}, program, {area:area})).ok) return area;
+  return null;
+}
+function generateFloors(program){
+  const layout = buildLayout(program);
+  if (!layout.ok) return {floors:[], layout:layout};
+  const floors = [];
+  for (let i=0;i<Math.max(1, Math.round(program.floors));i++){
+    floors.push({id:'floor-'+(i+1), name:floorName(i), rooms:layout.rooms.map((r,ri) => Object.assign({}, r, {id:'f'+(i+1)+'-r'+(ri+1)}))});
+  }
+  return {floors:floors, layout:layout};
+}
+
+/* ---------- history ---------- */
+function pushHistory(){
+  const now = Date.now();
+  if (!(now - pushHistory.last < 700 && state.past.length)) {
+    state.past.push(JSON.parse(JSON.stringify(state.project)));
+    if (state.past.length > 40) state.past.shift();
+  }
+  pushHistory.last = now;
+  state.future = [];
+}
+function commit(mutator){
+  pushHistory();
+  mutator(state.project);
+  save();
+  paint();
+}
+function undo(){
+  if (!state.past.length) return;
+  state.future.push(JSON.parse(JSON.stringify(state.project)));
+  state.project = state.past.pop();
+  save(); paint();
+}
+function redo(){
+  if (!state.future.length) return;
+  state.past.push(JSON.parse(JSON.stringify(state.project)));
+  state.project = state.future.pop();
+  save(); paint();
+}
+
+/* ---------- plan drawing ---------- */
+const FILL = {salon:'#f5f1f8', bedroom:'#ffffff', kitchen:'#fdf5ec', bath:'#e9f2f0', corridor:'#f6f2ef', other:'#ffffff'};
+function boundsOf(rooms){
+  if (!rooms.length) return {x0:0, y0:0, x1:8, y1:6};
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  rooms.forEach(r => { x0=Math.min(x0,r.x); y0=Math.min(y0,r.y); x1=Math.max(x1,r.x+r.w); y1=Math.max(y1,r.y+r.d); });
+  return {x0:x0, y0:y0, x1:x1, y1:y1};
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function planSvg(floor, project, interactive){
+  const rooms = floor.rooms;
+  const b = boundsOf(rooms);
+  const pad = 0.9;
+  const vw = Math.max(4, b.x1-b.x0+pad*2), vh = Math.max(4, b.y1-b.y0+pad*2);
+  let out = '<svg id="plan" viewBox="'+(b.x0-pad)+' '+(b.y0-pad)+' '+vw+' '+vh+'" preserveAspectRatio="xMidYMid meet" style="direction:ltr" role="img" aria-label="مخطط الطابق">';
+  out += '<rect x="'+(b.x0-pad)+'" y="'+(b.y0-pad)+'" width="'+vw+'" height="'+vh+'" fill="#fdfcfb" data-bg="1"/>';
+  for (let gx=Math.floor(b.x0-pad); gx<=Math.ceil(b.x1+pad); gx++) out += '<line x1="'+gx+'" y1="'+(b.y0-pad)+'" x2="'+gx+'" y2="'+(b.y1+pad)+'" stroke="#eeedee" stroke-width="0.015" style="pointer-events:none"/>';
+  for (let gy=Math.floor(b.y0-pad); gy<=Math.ceil(b.y1+pad); gy++) out += '<line x1="'+(b.x0-pad)+'" y1="'+gy+'" x2="'+(b.x1+pad)+'" y2="'+gy+'" stroke="#eeedee" stroke-width="0.015" style="pointer-events:none"/>';
+  rooms.forEach(room => {
+    const fs = Math.max(0.22, Math.min(0.55, Math.min(room.w, room.d)*0.17));
+    const sel = interactive && room.id === (state.roomId || (rooms[0] && rooms[0].id));
+    out += '<rect data-room="'+room.id+'" x="'+room.x+'" y="'+room.y+'" width="'+room.w+'" height="'+room.d+'" fill="'+(FILL[room.type||'other']||'#fff')+'" stroke="#4d3533" stroke-width="'+project.wallThickness+'" stroke-opacity="'+(sel?1:0.85)+'" style="touch-action:none;cursor:grab"/>';
+    out += '<text x="'+(room.x+room.w/2)+'" y="'+(room.y+room.d/2-fs*0.15)+'" text-anchor="middle" font-size="'+fs+'" font-weight="600" fill="#251f21" style="pointer-events:none">'+esc(room.name)+'</text>';
+    out += '<text x="'+(room.x+room.w/2)+'" y="'+(room.y+room.d/2+fs*0.95)+'" text-anchor="middle" font-size="'+(fs*0.78)+'" fill="#585254" style="pointer-events:none">'+fmt(room.w,1)+' × '+fmt(room.d,1)+'</text>';
+  });
+  if (interactive) {
+    const selId = state.roomId || (rooms[0] && rooms[0].id);
+    const sel = rooms.find(r => r.id === selId);
+    if (sel) {
+      out += '<rect x="'+sel.x+'" y="'+sel.y+'" width="'+sel.w+'" height="'+sel.d+'" fill="none" stroke="#73a89a" stroke-width="0.07" style="pointer-events:none"/>';
+      out += '<rect data-handle="1" x="'+(sel.x+sel.w-0.28)+'" y="'+(sel.y+sel.d-0.28)+'" width="0.56" height="0.56" fill="#73a89a" stroke="#fff" stroke-width="0.05" style="touch-action:none;cursor:nwse-resize"/>';
+      out += '<g style="pointer-events:none"><line x1="'+sel.x+'" y1="'+(sel.y+sel.d+0.55)+'" x2="'+(sel.x+sel.w)+'" y2="'+(sel.y+sel.d+0.55)+'" stroke="#73a89a" stroke-width="0.035"/>';
+      out += '<text x="'+(sel.x+sel.w/2)+'" y="'+(sel.y+sel.d+0.5)+'" text-anchor="middle" font-size="0.4" fill="#3f6f63" font-weight="600">'+fmt(sel.w,2)+' م</text>';
+      out += '<line x1="'+(sel.x-0.55)+'" y1="'+sel.y+'" x2="'+(sel.x-0.55)+'" y2="'+(sel.y+sel.d)+'" stroke="#73a89a" stroke-width="0.035"/>';
+      out += '<text x="'+(sel.x-0.75)+'" y="'+(sel.y+sel.d/2)+'" text-anchor="middle" font-size="0.4" fill="#3f6f63" font-weight="600" transform="rotate(-90 '+(sel.x-0.75)+' '+(sel.y+sel.d/2)+')">'+fmt(sel.d,2)+' م</text></g>';
+    }
+    out += '<text id="live" x="'+(b.x0-pad+0.2)+'" y="'+(b.y0-pad+0.45)+'" font-size="0.42" font-weight="600" fill="#3f6f63" style="pointer-events:none"></text>';
+    if (!rooms.length) out += '<text x="'+(b.x0+2)+'" y="'+(b.y0+2)+'" text-anchor="middle" font-size="0.35" fill="#585254" style="pointer-events:none">ارسم غرفة بإصبعك فوق المربع</text>';
+  }
+  out += '</svg>';
+  return out;
+}
+function toMeters(svg, clientX, clientY){
+  const r = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  const scale = Math.min(r.width/vb.width, r.height/vb.height);
+  const offX = (r.width - vb.width*scale)/2;
+  const offY = (r.height - vb.height*scale)/2;
+  return {x: vb.x + (clientX - r.left - offX)/scale, y: vb.y + (clientY - r.top - offY)/scale};
+}
+
+/* ---------- views ---------- */
+function activeFloor(){
+  const p = state.project;
+  if (state.floorIndex >= p.floors.length) state.floorIndex = 0;
+  return p.floors[state.floorIndex];
+}
+function selectedRoom(){
+  const f = activeFloor();
+  if (!f) return null;
+  return f.rooms.find(r => r.id === state.roomId) || f.rooms[0] || null;
+}
+function scopeQ(){
+  const p = state.project;
+  if (state.scope === 'floor') return floorQ(activeFloor(), p, state.floorIndex === 0, state.floorIndex === p.floors.length-1);
+  if (state.scope === 'room') return roomQ(selectedRoom(), p);
+  return buildingQ(p);
+}
+function scopeTitle(){
+  if (state.scope === 'floor') return activeFloor().name;
+  if (state.scope === 'room') { const r = selectedRoom(); return r ? r.name : 'غرفة'; }
+  return 'كل البناية';
+}
+function numField(label, path, value, min, dec, suffix){
+  return '<label class="field"><span>'+label+'</span><span class="input-wrap"><input type="number" inputmode="decimal" step="'+(dec?0.1:1)+'" min="'+min+'" value="'+value+'" data-model="'+path+'"><em>'+suffix+'</em></span></label>';
+}
+function roomNumField(label, field, value, suffix){
+  return '<label class="field"><span>'+label+'</span><span class="input-wrap"><input type="number" inputmode="decimal" step="0.1" min="0" value="'+value+'" data-room-field="'+field+'"><em>'+suffix+'</em></span></label>';
+}
+function viewTabs(){
+  const tabs = [['gen','توليد'],['plan','المخطط'],['sheet','جدول الكميات'],['price','الثمن']];
+  return '<div class="tabs">' + tabs.map(t => '<button class="pill'+(state.view===t[0]?' on':'')+'" data-act="view" data-value="'+t[0]+'">'+t[1]+'</button>').join('') + '</div>';
+}
+function summaryStrip(){
+  const p = state.project;
+  const q = buildingQ(p);
+  const rows = [['المساحة',fmt(q.area,1)+' م²'],['الغرف',String(p.floors.reduce((s,f)=>s+f.rooms.length,0))],['خرسانة',fmt(q.concrete,1)+' م³'],['أسمنت',fmt(q.cement,0)+' كيس']];
+  let out = '<div class="facts">';
+  rows.forEach(r => { out += '<div class="fact"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; });
+  if (p.showPrices) out += '<div class="fact"><span>التقدير</span><b>'+money(totalCost(q, p.prices))+' درهم</b></div>';
+  out += '</div>';
+  return out;
+}
+function viewGen(){
+  const p = state.project;
+  const program = p.program;
+  const layout = buildLayout(program);
+  const minArea = layout.ok ? null : minimumArea(program);
+  let out = '<div class="card"><div class="card-title">توليد تلقائي</div>';
+  out += '<p class="lead">عطي المساحة و عدد الغرف، و التطبيق كيرسم المخطط: الجدران، الممر، الأبواب، النوافذ، و القياسات. من بعد كتحسب المواد و الثمن.</p>';
+  out += '<div class="fields">';
+  out += numField('المساحة الإجمالية','program.area',program.area,0,1,'م²');
+  out += numField('عدد البيوت','program.bedrooms',program.bedrooms,0,0,'غرفة');
+  out += numField('الصالونات','program.salons',program.salons,0,0,'صالون');
+  out += numField('المطابخ','program.kitchens',program.kitchens,0,0,'مطبخ');
+  out += numField('الحمامات','program.baths',program.baths,0,0,'حمام');
+  out += numField('عدد الطوابق','program.floors',program.floors,1,0,'طابق');
+  out += '</div>';
+  if (layout.ok) {
+    out += '<div class="result"><div class="result-head"><b>المخطط '+fmt(layout.width,1)+' × '+fmt(layout.depth,1)+' م</b><span>'+fmt(program.area,0)+' م² لكل طابق</span></div><div class="list">';
+    layout.rooms.forEach(r => { out += '<div class="row"><span>'+esc(r.name)+'</span><b>'+fmt(r.w*r.d,1)+' م²</b></div>'; });
+    out += '</div><div class="total"><span>التقدير لكل طابق</span><b>'+money(totalCost(floorQ({id:'p',name:'p',rooms:layout.rooms}, p, true, true), p.prices))+' درهم</b></div>';
+    out += '<button class="btn primary wide" data-act="apply-gen">استعمل هاد المخطط</button></div>';
+  } else {
+    out += '<div class="warn"><b>المساحة ما كتساعش</b><p>'+fmt(program.area,0)+' م² ما كتساعش لـ '+program.bedrooms+' بيوت و '+program.baths+' حمامات و صالون و مطبخ.'+(minArea?(' أقل مساحة ممكنة: '+fmt(minArea,0)+' م².'):'')+'</p></div>';
+  }
+  out += '</div>';
+  return out;
+}
+function viewPlan(){
+  const p = state.project;
+  const floor = activeFloor();
+  const room = selectedRoom();
+  let out = '<div class="chips">';
+  p.floors.forEach((f,i) => { out += '<button class="pill'+(i===state.floorIndex?' on':'')+'" data-act="floor" data-value="'+i+'">'+esc(f.name)+'</button>'; });
+  out += '<button class="pill ghost" data-act="add-floor">+ طابق</button></div>';
+  out += '<div class="toolbar">';
+  out += '<button class="tool primary" data-act="add-room">+ زيد غرفة</button>';
+  out += '<button class="tool" data-act="undo">رجوع</button>';
+  out += '<button class="tool" data-act="redo">قدام</button>';
+  out += '<button class="tool" data-act="tidy">رتّب</button>';
+  out += '<button class="tool" data-act="rotate-floor">دور الطابق</button>';
+  out += '<button class="tool" data-act="duplicate-floor">نسخ الطابق</button>';
+  out += '<button class="tool" data-act="delete-room">حذف</button>';
+  out += '</div>';
+  out += '<div class="plan-card">'+planSvg(floor, p, true)+'</div>';
+  out += '<p class="hint">باش تزيد غرفة: جرّ إصبعك فوق المربع الفارغ. دوس على غرفة باش تختارها، جرّها باش تحركها، ولا جرّ المربع الأخضر باش تحرك الجدار. القياسات كتبان فوق المخطط و كتقدر تبدلها من الحقول.</p>';
+  out += '<div class="rooms">';
+  floor.rooms.forEach(r => { out += '<button class="room-row'+(room&&r.id===room.id?' on':'')+'" data-act="select" data-value="'+r.id+'"><span class="dot '+(r.type||'other')+'"></span><span class="room-name">'+esc(r.name)+'</span><span class="room-area">'+fmt(r.w*r.d,1)+' م²</span></button>'; });
+  if (!floor.rooms.length) out += '<p class="hint">ما كاينة حتى غرفة فهاد الطابق.</p>';
+  out += '</div>';
+  if (room) {
+    out += '<div class="card"><div class="card-title">الغرفة المختارة</div>';
+    out += '<label class="field"><span>الاسم</span><span class="input-wrap"><input type="text" value="'+esc(room.name)+'" data-room-field="name"></span></label>';
+    out += '<div class="types">';
+    [['salon','صالون'],['bedroom','غرفة'],['kitchen','مطبخ'],['bath','حمام'],['corridor','ممر'],['other','أخرى']].forEach(t => {
+      out += '<button class="pill'+((room.type||'other')===t[0]?' on':'')+'" data-act="type" data-value="'+t[0]+'">'+t[1]+'</button>';
+    });
+    out += '</div><div class="fields">';
+    out += roomNumField('العرض','w',room.w,'م');
+    out += roomNumField('العمق','d',room.d,'م');
+    out += roomNumField('عدد الأبواب','doors',room.doors,'باب');
+    out += roomNumField('عدد النوافذ','windows',room.windows,'نافذة');
+    out += roomNumField('بلاط الجدران','wallTile',room.wallTile,'م²');
+    out += '</div>';
+    const rq = roomQ(room, p);
+    out += '<div class="total"><span>المساحة '+fmt(rq.area,1)+' م² · جدران '+fmt(rq.wallNet,1)+' م²</span><b>'+(p.showPrices?money(totalCost(rq,p.prices))+' درهم':'')+'</b></div>';
+    out += '</div>';
+  }
+  return out;
+}
+function viewSheet(){
+  const p = state.project;
+  const q = scopeQ();
+  let out = '<div class="card"><div class="card-title">جدول الكميات و الثمن</div><div class="chips">';
+  [['total','كل البناية'],['floor','الطابق'],['room','الغرفة']].forEach(s => {
+    out += '<button class="pill'+(state.scope===s[0]?' on':'')+'" data-act="scope" data-value="'+s[0]+'">'+s[1]+'</button>';
+  });
+  out += '</div>';
+  if (state.scope === 'floor') {
+    out += '<div class="chips">';
+    p.floors.forEach((f,i) => { out += '<button class="pill'+(i===state.floorIndex?' on':'')+'" data-act="floor" data-value="'+i+'">'+esc(f.name)+'</button>'; });
+    out += '</div>';
+  }
+  if (state.scope === 'room') {
+    out += '<div class="chips">';
+    activeFloor().rooms.forEach(r => { out += '<button class="pill'+((selectedRoom()&&selectedRoom().id===r.id)?' on':'')+'" data-act="select" data-value="'+r.id+'">'+esc(r.name)+'</button>'; });
+    out += '</div>';
+  }
+  out += '<div class="scope-head"><b>'+esc(scopeTitle())+'</b><span>'+fmt(q.area,1)+' م² · جدران '+fmt(q.wallNet,1)+' م²</span></div>';
+  out += sheetTable(q, p);
+  if (p.showPrices) out += '<div class="total big"><span>التقدير الإجمالي</span><b>'+money(totalCost(q,p.prices))+' درهم</b></div>';
+  out += '<div class="actions"><button class="btn primary" data-act="csv">تحميل Excel (CSV)</button><button class="btn" data-act="copy">نسخ الجدول</button><button class="btn ghost" data-act="print">طباعة / PDF</button></div>';
+  out += '<p class="hint">الجدول فيه البند و الوحدة و الكمية و المجموع و سعر الوحدة و كمية الطلب (بالهدر). جرّو أفقياً باش تشوف كل الأعمدة.</p></div>';
+  out += '<div class="card"><div class="card-title">حسب الطوابق</div>';
+  p.floors.forEach((f,i) => {
+    const fq = floorQ(f, p, i===0, i===p.floors.length-1);
+    out += '<div class="row"><span>'+esc(f.name)+'</span><b>'+fmt(fq.area,1)+' م² · '+fmt(fq.concrete,1)+' م³ · '+fmt(fq.cement,0)+' كيس'+(p.showPrices?(' · '+money(totalCost(fq,p.prices))+' درهم'):'')+'</b></div>';
+  });
+  out += '</div>';
+  return out;
+}
+function sheetTable(q, p){
+  let out = '<div class="sheet"><table><thead><tr><th>البند</th><th>الوحدة</th><th>الكمية</th>'+(p.showPrices?'<th>المجموع</th><th>سعر الوحدة</th>':'')+'<th>كمية الطلب</th></tr></thead><tbody>';
+  CHAPTERS.forEach(ch => {
+    const items = MATERIALS.filter(m => m.group === ch.group);
+    if (!items.length) return;
+    out += '<tr class="chapter"><td colspan="'+(p.showPrices?6:4)+'">'+ch.title+'</td></tr>';
+    items.forEach(m => {
+      out += '<tr><td class="nm">'+esc(m.name)+'</td><td class="un">'+m.unit+'</td><td>'+fmt(q[m.key], m.dec)+'</td>';
+      if (p.showPrices) out += '<td>'+money(materialCost(q,m,p.prices))+'</td><td class="pr">'+priceText(p.prices[m.price])+'</td>';
+      out += '<td class="ord">'+fmt(orderQty(m,q), m.dec)+'</td></tr>';
+    });
+    if (p.showPrices) out += '<tr class="sub"><td colspan="3">مجموع '+ch.title+'</td><td>'+money(chapterCost(q,p.prices,ch.group))+'</td><td></td><td></td></tr>';
+  });
+  out += '</tbody></table></div>';
+  return out;
+}
+function viewPrice(){
+  const p = state.project;
+  const q = scopeQ();
+  let out = '<div class="card"><div class="card-title">الثمن بالدرهم</div><div class="chips"><button class="pill'+(p.showPrices?' on':'')+'" data-act="prices-on">بالدرهم</button><button class="pill'+(!p.showPrices?' on':'')+'" data-act="prices-off">بلا ثمن</button></div>';
+  out += '<div class="scope-head"><b>'+esc(scopeTitle())+'</b><span>'+fmt(q.area,1)+' م²</span></div>';
+  if (p.showPrices) out += '<div class="total big"><span>التقدير</span><b>'+money(totalCost(q,p.prices))+' درهم</b></div>';
+  out += '<div class="warn soft"><b>الأسعار تقديرية</b><p>أثمنة السوق (دجنبر 2026) و كتبدل بالمنطقة و بالمورد. كل واحد فيهم كتقدر تبدلو تحت. هادشي ماشي عرض أسعار من مول البناء.</p></div>';
+  out += '<div class="fields">';
+  PRICE_FIELDS.forEach(f => {
+    out += '<label class="field"><span>'+f.label+'</span><span class="input-wrap"><input type="number" inputmode="decimal" step="1" min="0" value="'+p.prices[f.key]+'" data-price="'+f.key+'"><em>درهم / '+f.unit+'</em></span><small>'+f.hint+'</small></label>';
+  });
+  out += '</div></div>';
+  return out;
+}
+function printSheet(){
+  const p = state.project;
+  const floor = activeFloor();
+  const q = buildingQ(p);
+  const today = new Date().toLocaleDateString('ar-MA', {year:'numeric', month:'long', day:'numeric'});
+  const area = floor.rooms.reduce((s,r) => s + r.w*r.d, 0);
+  let out = '<div id="print-area">';
+  out += '<div class="sheet-page"><div class="sheet-head"><div><div class="sheet-title">مخطط البناء</div><div class="sheet-sub">'+esc(floor.name)+' · '+fmt(area,1)+' م² · '+p.floors.length+' طابق</div></div>';
+  out += '<table class="title-block"><tr><th>المشروع</th><td>مخطط سكني</td></tr><tr><th>المساحة المبنية</th><td>'+fmt(q.area,1)+' م²</td></tr><tr><th>عدد الطوابق</th><td>'+p.floors.length+'</td></tr><tr><th>التاريخ</th><td>'+today+'</td></tr><tr><th>الحالة</th><td>دراسة أولية</td></tr></table></div>';
+  out += '<div class="print-plan">'+planSvg(floor, p, false)+'</div>';
+  out += '<div class="sheet-foot">القياسات بالمتر · الجدران '+fmt(p.wallThickness,2)+' م · الارتفاع '+fmt(p.wallHeight,2)+' م · مقياس حسب الورقة · وثيقة تقديرية ماشي للبناء المباشر</div></div>';
+  out += '<div class="sheet-page"><div class="sheet-title">جدول الكميات و الثمن</div><div class="sheet-sub">كل البناية · '+fmt(q.area,1)+' م² · الأثمنة بالدرهم</div>';
+  out += sheetTable(q, p);
+  out += '<div class="sheet-foot">كمية الطلب فيها زيادة الهدر (5% للخرسانة و الأسمنت، 10% للباربانغ و البلاط و الصباغة). الأثمنة تقديرية و كتبدل بالسوق.</div></div>';
+  out += '</div>';
+  return out;
+}
+
+/* ---------- actions ---------- */
+function paint(){
+  const host = document.getElementById('view');
+  let body = '';
+  if (state.view === 'gen') body = viewGen();
+  else if (state.view === 'plan') body = viewPlan();
+  else if (state.view === 'sheet') body = viewSheet();
+  else body = viewPrice();
+  host.innerHTML = viewTabs() + summaryStrip() + body;
+  const printHost = document.getElementById('print-area-host');
+  if (printHost) printHost.innerHTML = printSheet();
+  if (state.view === 'plan') attachPlan();
+}
+function patchFloor(fn){
+  commit(p => { fn(p.floors[state.floorIndex], p); });
+}
+function setRect(el, x, y, w, d){
+  el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('width', Math.max(0.05,w)); el.setAttribute('height', Math.max(0.05,d));
+}
+function neighborEdges(id, axis){
+  const rooms = activeFloor().rooms.filter(r => r.id !== id);
+  const list = [];
+  rooms.forEach(r => { if (axis === 'x') list.push(r.x, r.x+r.w); else list.push(r.y, r.y+r.d); });
+  return list;
+}
+function snapEdge(value, edges, tol){
+  let best = null;
+  edges.forEach(e => { const dist = Math.abs(e-value); if (dist > 0.001 && dist <= tol && (best === null || dist < Math.abs(best-value))) best = e; });
+  return best === null ? value : best;
+}
+function attachPlan(){
+  const svg = document.getElementById('plan');
+  if (!svg) return;
+  let drag = null;
+  const say = (text) => { const el = document.getElementById('live'); if (el) el.textContent = text; };
+
+  svg.addEventListener('pointerdown', (ev) => {
+    const target = ev.target;
+    const ds = target.dataset || {};
+    const p = toMeters(svg, ev.clientX, ev.clientY);
+    if (ds.handle) {
+      const room = selectedRoom();
+      if (!room) return;
+      ev.preventDefault();
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+      drag = {mode:'resize', id:room.id, start:p, orig:Object.assign({},room), el:svg.querySelector('rect[data-room="'+room.id+'"]'), value:null};
+      return;
+    }
+    if (ds.room) {
+      const room = activeFloor().rooms.find(r => r.id === ds.room);
+      if (!room) return;
+      ev.preventDefault();
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+      state.roomId = room.id;
+      drag = {mode:'move', id:room.id, start:p, orig:Object.assign({},room), el:svg.querySelector('rect[data-room="'+room.id+'"]'), value:null};
+      return;
+    }
+    if (ds.bg) {
+      ev.preventDefault();
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+      const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      tmp.setAttribute('fill', '#73a89a22');
+      tmp.setAttribute('stroke', '#4f8c7d');
+      tmp.setAttribute('stroke-width', '0.05');
+      tmp.setAttribute('stroke-dasharray', '0.22 0.16');
+      svg.appendChild(tmp);
+      drag = {mode:'create', start:p, el:tmp, value:null};
+    }
+  });
+
+  svg.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const p = toMeters(svg, ev.clientX, ev.clientY);
+    if (drag.mode === 'create') {
+      const x = Math.min(drag.start.x, p.x), y = Math.min(drag.start.y, p.y);
+      const w = Math.abs(p.x - drag.start.x), d = Math.abs(p.y - drag.start.y);
+      const sx = snap(x, 0.1), sy = snap(y, 0.1), sw = snap(w, 0.1), sd = snap(d, 0.1);
+      setRect(drag.el, sx, sy, sw, sd);
+      drag.value = {x:sx, y:sy, w:sw, d:sd};
+      say(fmt(sw,1)+' × '+fmt(sd,1)+' م');
+      return;
+    }
+    if (drag.mode === 'move') {
+      let x = snap(drag.orig.x + (p.x - drag.start.x), 0.1);
+      let y = snap(drag.orig.y + (p.y - drag.start.y), 0.1);
+      const ex = neighborEdges(drag.id, 'x'), ey = neighborEdges(drag.id, 'y');
+      const left = snapEdge(x, ex, 0.25); if (left !== x) x = left;
+      else { const right = snapEdge(x + drag.orig.w, ex, 0.25); if (right !== x + drag.orig.w) x = right - drag.orig.w; }
+      const top = snapEdge(y, ey, 0.25); if (top !== y) y = top;
+      else { const bottom = snapEdge(y + drag.orig.d, ey, 0.25); if (bottom !== y + drag.orig.d) y = bottom - drag.orig.d; }
+      setRect(drag.el, x, y, drag.orig.w, drag.orig.d);
+      drag.value = {x:x, y:y};
+      say(fmt(x,1)+' · '+fmt(y,1)+' م');
+      return;
+    }
+    let w = Math.max(1, snap(drag.orig.w + (p.x - drag.start.x), 0.1));
+    let d = Math.max(1, snap(drag.orig.d + (p.y - drag.start.y), 0.1));
+    const ex = neighborEdges(drag.id, 'x'), ey = neighborEdges(drag.id, 'y');
+    const right = snapEdge(drag.orig.x + w, ex, 0.25); w = Math.max(1, right - drag.orig.x);
+    const bottom = snapEdge(drag.orig.y + d, ey, 0.25); d = Math.max(1, bottom - drag.orig.y);
+    setRect(drag.el, drag.orig.x, drag.orig.y, w, d);
+    drag.value = {w:w, d:d};
+    say(fmt(w,1)+' × '+fmt(d,1)+' م');
+  });
+
+  const finish = () => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    if (d.mode === 'create') {
+      if (d.value && d.value.w >= 1 && d.value.d >= 1) {
+        const id = uid('r');
+        patchFloor((floor) => {
+          floor.rooms.push({id:id, name:'غرفة جديدة', type:'bedroom', x:d.value.x, y:d.value.y, w:d.value.w, d:d.value.d, doors:1, windows:1, wallTile:0});
+        });
+        state.roomId = id;
+      }
+      paint();
+      return;
+    }
+    if (d.mode === 'move' && d.value) {
+      patchFloor((floor) => { const r = floor.rooms.find(x => x.id === d.id); if (r) { r.x = d.value.x; r.y = d.value.y; } });
+      paint();
+      return;
+    }
+    if (d.mode === 'resize' && d.value) {
+      patchFloor((floor) => { const r = floor.rooms.find(x => x.id === d.id); if (r) { r.w = d.value.w; r.d = d.value.d; } });
+      paint();
+      return;
+    }
+    paint();
+  };
+  svg.addEventListener('pointerup', finish);
+  svg.addEventListener('pointercancel', finish);
+}
+
+document.addEventListener('click', (ev) => {
+  const btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
+  if (!btn) return;
+  const act = btn.getAttribute('data-act');
+  const val = btn.getAttribute('data-value');
+  const p = state.project;
+  if (act === 'view') { state.view = val; paint(); return; }
+  if (act === 'floor') { state.floorIndex = Number(val); state.roomId = null; paint(); return; }
+  if (act === 'scope') { state.scope = val; paint(); return; }
+  if (act === 'select') { state.roomId = val; if (state.view !== 'plan') state.view = 'plan'; paint(); return; }
+  if (act === 'type') { const r = selectedRoom(); if (r) { patchFloor((floor) => { const x = floor.rooms.find(y => y.id === r.id); if (x) x.type = val; }); paint(); } return; }
+  if (act === 'add-floor') {
+    const name = FLOOR_NAMES[p.floors.length] || ('طابق ' + (p.floors.length+1));
+    commit((proj) => { proj.floors.push({id:uid('f'), name:name, rooms:[]}); });
+    state.floorIndex = state.project.floors.length - 1; state.roomId = null; paint(); return;
+  }
+  if (act === 'add-room') {
+    const b = boundsOf(activeFloor().rooms);
+    const id = uid('r');
+    patchFloor((floor) => { floor.rooms.push({id:id, name:'غرفة جديدة', type:'bedroom', x:b.x1, y:b.y0, w:4, d:3.5, doors:1, windows:1, wallTile:0}); });
+    state.roomId = id; paint(); return;
+  }
+  if (act === 'delete-room') {
+    const r = selectedRoom(); if (!r) return;
+    patchFloor((floor) => { floor.rooms = floor.rooms.filter(x => x.id !== r.id); });
+    state.roomId = null; paint(); return;
+  }
+  if (act === 'duplicate-floor') {
+    const f = activeFloor();
+    const copy = {id:uid('f'), name:'نسخة ' + f.name, rooms:f.rooms.map(r => Object.assign({}, r, {id:uid('r')}))};
+    commit((proj) => { proj.floors.splice(state.floorIndex+1, 0, copy); });
+    state.floorIndex = state.floorIndex + 1; state.roomId = null; paint(); return;
+  }
+  if (act === 'tidy') {
+    if (activeFloor().rooms.length < 2) return;
+    patchFloor((floor) => {
+      const xs = [], ys = [];
+      floor.rooms.forEach(r => { xs.push(r.x, r.x+r.w); ys.push(r.y, r.y+r.d); });
+      floor.rooms.forEach(r => {
+        const left = snapEdge(r.x, xs, 0.25), right = snapEdge(r.x+r.w, xs, 0.25);
+        const top = snapEdge(r.y, ys, 0.25), bottom = snapEdge(r.y+r.d, ys, 0.25);
+        r.x = Math.round(Math.min(left,right)*100)/100;
+        r.y = Math.round(Math.min(top,bottom)*100)/100;
+        r.w = Math.max(1, Math.round(Math.abs(right-left)*100)/100);
+        r.d = Math.max(1, Math.round(Math.abs(bottom-top)*100)/100);
+      });
+    });
+    paint(); return;
+  }
+  if (act === 'rotate-floor') {
+    if (!activeFloor().rooms.length) return;
+    patchFloor((floor) => {
+      const maxX = Math.max.apply(null, floor.rooms.map(r => r.x + r.w));
+      floor.rooms = floor.rooms.map(r => ({id:r.id, name:r.name, type:r.type, doors:r.doors, windows:r.windows, wallTile:r.wallTile,
+        x:Math.round(r.y*100)/100, y:Math.round((maxX - r.x - r.w)*100)/100, w:r.d, d:r.w}));
+    });
+    paint(); return;
+  }
+  if (act === 'undo') { undo(); return; }
+  if (act === 'redo') { redo(); return; }
+  if (act === 'prices-on') { commit((proj) => { proj.showPrices = true; }); paint(); return; }
+  if (act === 'prices-off') { commit((proj) => { proj.showPrices = false; }); paint(); return; }
+  if (act === 'apply-gen') {
+    const generated = generateFloors(p.program);
+    if (!generated.layout.ok) return;
+    commit((proj) => { proj.floors = generated.floors; });
+    state.floorIndex = 0; state.roomId = null; state.view = 'sheet'; paint(); return;
+  }
+  if (act === 'csv') { downloadCsv(); return; }
+  if (act === 'copy') { copySheet(); return; }
+  if (act === 'print') { window.print(); return; }
+});
+
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (!el || !el.dataset) return;
+  if (el.dataset.model) {
+    const key = el.dataset.model.split('.')[1];
+    const value = Number(el.value);
+    if (!isFinite(value)) return;
+    commit((proj) => { proj.program[key] = key === 'area' ? Math.max(25, value) : Math.max(key === 'floors' ? 1 : 0, Math.round(value)); });
+    paint();
+    return;
+  }
+  if (el.dataset.roomField) {
+    const field = el.dataset.roomField;
+    const room = selectedRoom();
+    if (!room) return;
+    const raw = el.value;
+    patchFloor((floor) => {
+      const r = floor.rooms.find(x => x.id === room.id);
+      if (!r) return;
+      if (field === 'name') { r.name = raw || 'غرفة'; return; }
+      const num = Number(raw);
+      if (!isFinite(num)) return;
+      r[field] = (field === 'w' || field === 'd') ? Math.max(1, num) : Math.max(0, num);
+    });
+    paint();
+    return;
+  }
+  if (el.dataset.price) {
+    const num = Number(el.value);
+    if (!isFinite(num)) return;
+    const key = el.dataset.price;
+    commit((proj) => { proj.prices[key] = Math.max(0, num); });
+    paint();
+  }
+});
+
+/* ---------- export ---------- */
+function csvCell(v){ const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+function boqRows(q, p){
+  const rows = [['البند','الوصف','الوحدة','الكمية','سعر الوحدة (درهم)','المجموع (درهم)','كمية الطلب']];
+  let i = 0;
+  CHAPTERS.forEach(ch => {
+    MATERIALS.filter(m => m.group === ch.group).forEach(m => {
+      i += 1;
+      rows.push([String(i), ch.title + ' — ' + m.name, m.unit, fmt(q[m.key], m.dec),
+        p.showPrices ? String(p.prices[m.price]) : '',
+        p.showPrices ? String(Math.round(materialCost(q,m,p.prices))) : '',
+        fmt(orderQty(m,q), m.dec)]);
+    });
+  });
+  if (p.showPrices) rows.push(['', 'المجموع الإجمالي', '', '', '', String(Math.round(totalCost(q, p.prices))), '']);
+  return rows;
+}
+function sheetText(q, p){ return boqRows(q, p).map(r => r.join('\t')).join('\n'); }
+function downloadCsv(){
+  const p = state.project;
+  const rows = boqRows(scopeQ(), p);
+  const csv = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'جدول-الكميات.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('ما قدرناش ننسخو.'); }
+  document.body.removeChild(ta);
+}
+function copySheet(){
+  const text = sheetText(scopeQ(), state.project);
+  const done = () => { toast('تنسخ الجدول. لصقو ف Excel.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function toast(message){
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = message;
+  document.body.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); }, 1600);
+  setTimeout(() => { el.remove(); }, 2200);
+}
+
+/* ---------- boot ---------- */
+document.getElementById('boot-area').innerHTML =
+  '<header class="head"><h1>مخطط البناء وحساب المواد</h1>' +
+  '<p class="sub">ولد المخطط بالمساحة و الغرف، بدلو بيدك، و حسب المواد و الثمن بالدرهم لكل غرفة و لكل طابق و للمجموع.</p></header>' +
+  '<main id="view"></main>' +
+  '<div id="print-area-host"></div>' +
+  '<footer class="foot">الأرقام تقديرية للدراسة الأولية، ماشي حساب هندسي مصادق عليه. الأثمنة تقديرية و كتبدل بالسوق.</footer>';
+paint();
+</script>
+</body>
+</html>
